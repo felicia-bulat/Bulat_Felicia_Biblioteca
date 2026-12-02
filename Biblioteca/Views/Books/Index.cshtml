@@ -1,4 +1,4 @@
-@model IEnumerable<Biblioteca.Models.BookListItem>
+@model Biblioteca.Models.PaginatedList<Biblioteca.Models.BookListItem>
 
 @{
     ViewData["Title"] = "Cărți";
@@ -10,8 +10,8 @@
     string maxPrice = Convert.ToString(
         ViewBag.MaxPrice,
         System.Globalization.CultureInfo.InvariantCulture) ?? "";
-    int currentPage = ViewBag.Page;
-    int totalPages = ViewBag.TotalPages;
+    int currentPage = Model.PageIndex;
+    int totalPages = Model.TotalPages;
 }
 
 <h1>Cărți</h1>
@@ -82,7 +82,15 @@
     <thead>
         <tr>
             <th>Titlu</th>
-            <th>Autor</th>
+            <th>
+                <a asp-action="Index"
+                   asp-route-sort="@(sort == "author" ? "author_desc" : "author")"
+                   asp-route-search="@search"
+                   asp-route-minPrice="@minPrice"
+                   asp-route-maxPrice="@maxPrice">
+                    Autor
+                </a>
+            </th>
             <th>Gen</th>
             <th>An</th>
             <th>Preț</th>

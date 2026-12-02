@@ -19,14 +19,12 @@ public class BooksController : Controller
 
     // GET: BOOKS
     public async Task<IActionResult> Index(
-        string? search,
-        decimal? minPrice,
-        decimal? maxPrice,
-        string sort = "year_desc",
-        int page = 1)
+    string? search,
+    decimal? minPrice,
+    decimal? maxPrice,
+    string sort = "year_desc",
+    int page = 1)
     {
-        const int pageSize = 8;
-
         var query = _context.Book.AsNoTracking().AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
@@ -47,45 +45,51 @@ public class BooksController : Controller
         query = sort switch
         {
             "title" => query.OrderBy(b => b.Title).ThenBy(b => b.ID),
+
             "title_desc" => query.OrderByDescending(b => b.Title)
-                                 .ThenBy(b => b.ID),
+                .ThenBy(b => b.ID),
+
             "price" => query.OrderBy(b => b.Price).ThenBy(b => b.ID),
+
             "price_desc" => query.OrderByDescending(b => b.Price)
-                                 .ThenBy(b => b.ID),
+                .ThenBy(b => b.ID),
+
+            "author" => query
+                .OrderBy(b => b.Author == null
+                    ? ""
+                    : b.Author.FirstName + " " + b.Author.LastName)
+                .ThenBy(b => b.ID),
+
+            "author_desc" => query
+                .OrderByDescending(b => b.Author == null
+                    ? ""
+                    : b.Author.FirstName + " " + b.Author.LastName)
+                .ThenBy(b => b.ID),
+
             "year" => query.OrderBy(b => b.Year).ThenBy(b => b.ID),
+
             _ => query.OrderByDescending(b => b.Year)
-                      .ThenBy(b => b.ID)
+                .ThenBy(b => b.ID)
         };
 
-        var total = await query.CountAsync();
-        var totalPages = Math.Max(1,
-            (int)Math.Ceiling(total / (double)pageSize));
-
-        page = Math.Clamp(page, 1, totalPages);
-
-        var books = await query
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
-            .Select(b => new BookListItem(
-                b.ID,
-                b.Title,
-                b.Author == null
-                    ? ""
-                    : b.Author.FirstName + " " + b.Author.LastName,
-                b.Genre == null ? "" : b.Genre.Name,
-                b.Year,
-                b.Price,
-                b.Orders.Count))
-            .ToListAsync();
+        var rows = query.Select(b => new BookListItem(
+            b.ID,
+            b.Title,
+            b.Author == null
+                ? ""
+                : b.Author.FirstName + " " + b.Author.LastName,
+            b.Genre == null ? "" : b.Genre.Name,
+            b.Year,
+            b.Price,
+            b.Orders.Count));
 
         ViewBag.Search = search;
         ViewBag.MinPrice = minPrice;
         ViewBag.MaxPrice = maxPrice;
         ViewBag.Sort = sort;
-        ViewBag.Page = page;
-        ViewBag.TotalPages = totalPages;
 
-        return View(books);
+        return View(await PaginatedList<BookListItem>
+            .CreateAsync(rows, page, 8));
     }
 
     // GET: BOOKS/Details/5
