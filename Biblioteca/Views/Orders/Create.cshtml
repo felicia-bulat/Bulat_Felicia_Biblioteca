@@ -1,0 +1,42 @@
+@model Biblioteca.Models.Order
+
+@{
+    ViewData["Title"] = "Adaugă comandă";
+}
+
+<h1>Adaugă comandă</h1>
+
+<form asp-action="Create" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="CustomerID">Cititor</label>
+        <select asp-for="CustomerID" asp-items="ViewBag.CustomerID"
+                class="form-select">
+            <option value="">-- Alege cititorul --</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="BookID">Carte</label>
+        <select asp-for="BookID" asp-items="ViewBag.BookID"
+                class="form-select">
+            <option value="">-- Alege cartea --</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="OrderDate">Data</label>
+        <input asp-for="OrderDate" type="date"
+               class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Salvează</button>
+    <a asp-action="Index">Înapoi</a>
+</form>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
