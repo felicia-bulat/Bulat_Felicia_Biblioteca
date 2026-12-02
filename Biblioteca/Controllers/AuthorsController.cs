@@ -29,18 +29,45 @@ public class AuthorsController : Controller
     public async Task<IActionResult> Details(int? id)
     {
         if (id == null)
-        {
             return NotFound();
-        }
 
-        var author = await _context.Author
-            .FirstOrDefaultAsync(m => m.ID == id);
-        if (author == null)
-        {
+        var model = await _context.Author
+            .AsNoTracking()
+            .Where(a => a.ID == id)
+            .Select(a => new AuthorDetailsViewModel
+            {
+                ID = a.ID,
+                FullName = a.FirstName + " " + a.LastName,
+
+                TotalOrders = a.Books
+                    .SelectMany(b => b.Orders)
+                    .Count(),
+
+                TopBook = a.Books
+                    .OrderByDescending(b => b.Orders.Count)
+                    .ThenBy(b => b.Title)
+                    .ThenBy(b => b.ID)
+                    .Select(b => b.Title)
+                    .FirstOrDefault(),
+
+                Books = a.Books
+                    .OrderBy(b => b.Title)
+                    .Select(b => new AuthorBookItem
+                    {
+                        ID = b.ID,
+                        Title = b.Title,
+                        Genre = b.Genre == null ? "" : b.Genre.Name,
+                        Price = b.Price,
+                        Orders = b.Orders.Count
+                    })
+                    .ToList()
+            })
+            .FirstOrDefaultAsync();
+
+        if (model == null)
             return NotFound();
-        }
 
-        return View(author);
+        return View(model);
     }
 
     // GET: AUTHORS/Create
