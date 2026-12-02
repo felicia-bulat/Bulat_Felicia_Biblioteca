@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 #nullable disable
-
+using Biblioteca.Data;
 namespace Biblioteca.Migrations
 {
     [DbContext(typeof(LibraryContext))]
