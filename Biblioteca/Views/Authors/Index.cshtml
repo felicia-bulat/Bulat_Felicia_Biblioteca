@@ -1,0 +1,46 @@
+@model IEnumerable<Biblioteca.Models.Author>
+
+@{
+    ViewData["Title"] = "Autori";
+}
+
+<h1>Autori</h1>
+
+<p>
+    <a asp-action="Create">Adaugă autor</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Nume complet</th>
+            <th>Cartea cea mai comandată</th>
+            <th>Număr comenzi</th>
+            <th>Acțiuni</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var author in Model)
+        {
+            var topBook = author.Books
+                .OrderByDescending(b => b.Orders.Count)
+                .ThenBy(b => b.Title)
+                .ThenBy(b => b.ID)
+                .FirstOrDefault();
+
+            <tr>
+                <td>@author.FullName</td>
+                <td>@(topBook?.Title ?? "Fără cărți")</td>
+                <td>@(topBook?.Orders.Count ?? 0)</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@author.ID">Edit</a> |
+                    <a asp-action="Details"
+                       asp-route-id="@author.ID">Details</a> |
+                    <a asp-action="Delete"
+                       asp-route-id="@author.ID">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

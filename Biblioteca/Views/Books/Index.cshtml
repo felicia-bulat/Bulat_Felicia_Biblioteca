@@ -1,27 +1,134 @@
-@model IEnumerable<Biblioteca.Models.BookRow>
+@model IEnumerable<Biblioteca.Models.BookListItem>
 
 @{
-    ViewData["Title"] = "Test încărcare";
+    ViewData["Title"] = "Cărți";
+    string search = ViewBag.Search ?? "";
+    string sort = ViewBag.Sort ?? "year_desc";
+    string minPrice = Convert.ToString(
+        ViewBag.MinPrice,
+        System.Globalization.CultureInfo.InvariantCulture) ?? "";
+    string maxPrice = Convert.ToString(
+        ViewBag.MaxPrice,
+        System.Globalization.CultureInfo.InvariantCulture) ?? "";
+    int currentPage = ViewBag.Page;
+    int totalPages = ViewBag.TotalPages;
 }
 
-<h1>Varianta D — proiecție Select</h1>
+<h1>Cărți</h1>
+
+<p>
+    <a asp-action="Create">Adaugă carte</a>
+</p>
+
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="row g-2">
+        <div class="col-md-4">
+            <label for="search">Titlu sau autor</label>
+            <input id="search" name="search" value="@search"
+                   class="form-control" />
+        </div>
+
+        <div class="col-md-2">
+            <label for="minPrice">Preț minim</label>
+            <input id="minPrice" name="minPrice"
+                   type="number" step="0.01"
+                   value="@minPrice" class="form-control" />
+        </div>
+
+        <div class="col-md-2">
+            <label for="maxPrice">Preț maxim</label>
+            <input id="maxPrice" name="maxPrice"
+                   type="number" step="0.01"
+                   value="@maxPrice" class="form-control" />
+        </div>
+
+        <div class="col-md-3">
+            <label for="sort">Sortare</label>
+            <select id="sort" name="sort" class="form-select">
+                <option value="year_desc"
+                        selected="@(sort == "year_desc")">
+                    An descrescător
+                </option>
+                <option value="year" selected="@(sort == "year")">
+                    An crescător
+                </option>
+                <option value="title" selected="@(sort == "title")">
+                    Titlu A–Z
+                </option>
+                <option value="title_desc"
+                        selected="@(sort == "title_desc")">
+                    Titlu Z–A
+                </option>
+                <option value="price" selected="@(sort == "price")">
+                    Preț crescător
+                </option>
+                <option value="price_desc"
+                        selected="@(sort == "price_desc")">
+                    Preț descrescător
+                </option>
+            </select>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary mt-2">
+        Aplică
+    </button>
+    <a asp-action="Index" class="btn btn-secondary mt-2">
+        Resetează
+    </a>
+</form>
 
 <table class="table">
     <thead>
         <tr>
             <th>Titlu</th>
             <th>Autor</th>
-            <th>Număr comenzi</th>
+            <th>Gen</th>
+            <th>An</th>
+            <th>Preț</th>
+            <th>Comenzi</th>
+            <th>Acțiuni</th>
         </tr>
     </thead>
     <tbody>
-        @foreach (var item in Model)
+        @foreach (var book in Model)
         {
             <tr>
-                <td>@item.Title</td>
-                <td>@item.Author</td>
-                <td>@item.Orders</td>
+                <td>@book.Title</td>
+                <td>@book.Author</td>
+                <td>@book.Genre</td>
+                <td>@book.Year</td>
+                <td>@book.Price.ToString("0.00")</td>
+                <td>@book.OrdersCount</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@book.ID">Edit</a> |
+                    <a asp-action="Details"
+                       asp-route-id="@book.ID">Details</a> |
+                    <a asp-action="Delete"
+                       asp-route-id="@book.ID">Delete</a>
+                </td>
             </tr>
         }
     </tbody>
 </table>
+
+@if (!Model.Any())
+{
+    <p>Nu au fost găsite cărți.</p>
+}
+
+<p>Pagina @currentPage din @totalPages</p>
+
+@for (int p = 1; p <= totalPages; p++)
+{
+    <a asp-action="Index"
+       asp-route-page="@p"
+       asp-route-search="@search"
+       asp-route-minPrice="@minPrice"
+       asp-route-maxPrice="@maxPrice"
+       asp-route-sort="@sort"
+       class="btn @(p == currentPage ? "btn-primary" : "btn-outline-primary")">
+        @p
+    </a>
+}

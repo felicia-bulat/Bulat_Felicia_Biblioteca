@@ -18,25 +18,74 @@ public class BooksController : Controller
     }
 
     // GET: BOOKS
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(
+        string? search,
+        decimal? minPrice,
+        decimal? maxPrice,
+        string sort = "year_desc",
+        int page = 1)
     {
-        var sw = System.Diagnostics.Stopwatch.StartNew();
+        const int pageSize = 8;
 
-        var rows = await _context.Book
-            .Select(b => new BookRow(
+        var query = _context.Book.AsNoTracking().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            query = query.Where(b =>
+                b.Title.Contains(search) ||
+                (b.Author != null &&
+                 (b.Author.FirstName + " " + b.Author.LastName)
+                     .Contains(search)));
+        }
+
+        if (minPrice.HasValue)
+            query = query.Where(b => b.Price >= minPrice.Value);
+
+        if (maxPrice.HasValue)
+            query = query.Where(b => b.Price <= maxPrice.Value);
+
+        query = sort switch
+        {
+            "title" => query.OrderBy(b => b.Title).ThenBy(b => b.ID),
+            "title_desc" => query.OrderByDescending(b => b.Title)
+                                 .ThenBy(b => b.ID),
+            "price" => query.OrderBy(b => b.Price).ThenBy(b => b.ID),
+            "price_desc" => query.OrderByDescending(b => b.Price)
+                                 .ThenBy(b => b.ID),
+            "year" => query.OrderBy(b => b.Year).ThenBy(b => b.ID),
+            _ => query.OrderByDescending(b => b.Year)
+                      .ThenBy(b => b.ID)
+        };
+
+        var total = await query.CountAsync();
+        var totalPages = Math.Max(1,
+            (int)Math.Ceiling(total / (double)pageSize));
+
+        page = Math.Clamp(page, 1, totalPages);
+
+        var books = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(b => new BookListItem(
+                b.ID,
                 b.Title,
-                b.Author!.FirstName + " " + b.Author.LastName,
-                b.Orders.Count
-            ))
+                b.Author == null
+                    ? ""
+                    : b.Author.FirstName + " " + b.Author.LastName,
+                b.Genre == null ? "" : b.Genre.Name,
+                b.Year,
+                b.Price,
+                b.Orders.Count))
             .ToListAsync();
 
-        sw.Stop();
+        ViewBag.Search = search;
+        ViewBag.MinPrice = minPrice;
+        ViewBag.MaxPrice = maxPrice;
+        ViewBag.Sort = sort;
+        ViewBag.Page = page;
+        ViewBag.TotalPages = totalPages;
 
-        _logger.LogInformation(
-            "Varianta D - Index: {Ms} ms",
-            sw.ElapsedMilliseconds);
-
-        return View(rows);
+        return View(books);
     }
 
     // GET: BOOKS/Details/5
