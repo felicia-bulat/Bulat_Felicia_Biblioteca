@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Biblioteca.Models;
 using Biblioteca.Data;
-
+using Microsoft.AspNetCore.Mvc.Rendering;
 public class BooksController : Controller
 {
     private readonly LibraryContext _context;
@@ -88,46 +88,49 @@ public class BooksController : Controller
         }
 
         var book = await _context.Book.FindAsync(id);
+
         if (book == null)
         {
             return NotFound();
         }
-        return View(book);
+
+        var model = new BookEditViewModel
+        {
+            ID = book.ID,
+            Title = book.Title,
+            Price = book.Price,
+            AuthorID = book.AuthorID,
+            GenreID = book.GenreID
+        };
+
+        ViewData["AuthorID"] = new SelectList(
+            await _context.Author.ToListAsync(),
+            "ID", "FullName", model.AuthorID);
+
+        ViewData["GenreID"] = new SelectList(
+            await _context.Genre.ToListAsync(),
+            "ID", "Name", model.GenreID);
+
+        return View(model);
     }
 
     // POST: BOOKS/Edit/5
-    // To protect from overposting attacks, enable the specific properties you want to bind to.
-    // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+    // POST: BOOKS/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int? id, [Bind("ID,Title,Year,Price,Description,AuthorID,Author,GenreID,Genre,Orders,Publishers")] Book book)
+    public async Task<IActionResult> Edit(
+        int id,
+        [Bind("ID,Title,Price,AuthorID,GenreID")] Book book)
     {
         if (id != book.ID)
         {
             return NotFound();
         }
 
-        if (ModelState.IsValid)
-        {
-            try
-            {
-                _context.Update(book);
-                await _context.SaveChangesAsync();
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                if (!BookExists(book.ID))
-                {
-                    return NotFound();
-                }
-                else
-                {
-                    throw;
-                }
-            }
-            return RedirectToAction(nameof(Index));
-        }
-        return View(book);
+        _context.Update(book);
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index));
     }
 
     // GET: BOOKS/Delete/5
