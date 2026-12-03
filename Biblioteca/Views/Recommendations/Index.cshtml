@@ -1,0 +1,52 @@
+﻿@model List<Biblioteca.Models.Recommendation>
+
+@{
+    ViewData["Title"] = "Recomandări";
+}
+
+<h1>Recomandări personalizate</h1>
+
+<form method="get" asp-action="Index">
+    <div class="mb-3">
+        <label for="userId">ID utilizator:</label>
+        <input type="number"
+               id="userId"
+               name="userId"
+               value="@ViewBag.UserId"
+               min="1"
+               class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Generează recomandări
+    </button>
+</form>
+
+<hr />
+
+@if (Model != null && Model.Any())
+{
+    <h3>Top 5 recomandări</h3>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Carte</th>
+                <th>Scor</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item</td>
+                    <td>@item.Score.ToString("F2")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>Nicio recomandare disponibilă pentru acest utilizator.</p>
+}
