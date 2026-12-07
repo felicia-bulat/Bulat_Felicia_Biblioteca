@@ -2,6 +2,7 @@
   <Folder Name="/Solution Items/">
     <File Path="README.md" />
   </Folder>
+  <Project Path="Biblioteca.Client/Biblioteca.Client.csproj" Id="d0152e39-fbdd-4c0c-9a9d-b10cb22a4573" />
   <Project Path="Biblioteca.ML.Genre/Biblioteca.ML.Genre.csproj" Id="520a7ed0-fae4-46ed-a64d-e8b678dbd42d" />
   <Project Path="Biblioteca.ML.Training/Biblioteca.ML.Training.csproj" Id="1cea670f-101b-4d68-8406-03506286f600" />
   <Project Path="Biblioteca/Biblioteca.csproj" />
