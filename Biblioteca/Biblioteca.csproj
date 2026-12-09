@@ -8,6 +8,7 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <PackageReference Include="CommunityToolkit.VectorData.InMemory" Version="1.0.1" />
 	  <PackageReference Include="Grpc.AspNetCore" Version="2.85.0" />
 	  <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
 	  <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
@@ -28,6 +29,9 @@
 	</ItemGroup>
 
 	<ItemGroup>
+	  <None Update="Docs\regulament.md">
+	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+	  </None>
 	  <None Update="MLModels\BookRecommender.zip">
 	    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
 	  </None>
