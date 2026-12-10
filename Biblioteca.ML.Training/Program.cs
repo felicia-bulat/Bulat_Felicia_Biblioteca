@@ -22,14 +22,64 @@ var pipeline = ml.Transforms.Conversion.MapValueToKey("UserKey", "UserId")
     .Append(ml.Transforms.Conversion.MapValueToKey("BookKey", "BookId"))
     .Append(ml.Recommendation().Trainers.MatrixFactorization(options));
 
-ITransformer model = pipeline.Fit(split.TrainSet);
+var trainRows = ml.Data
+    .CreateEnumerable<BookRating>(
+        split.TrainSet, reuseRowObject: false)
+    .ToList();
 
-var m = ml.Regression.Evaluate(model.Transform(split.TestSet));
+var random = new Random(1);
+trainRows = trainRows.OrderBy(x => random.Next()).ToList();
 
-Console.WriteLine($"RMSE = {m.RootMeanSquaredError:0.00}");
-Console.WriteLine($"R² = {m.RSquared:0.00}");
+var configurations = new[]
+{
+    (Name: "C1", Fraction: 1.0),
+    (Name: "C2", Fraction: 0.25),
+    (Name: "C3", Fraction: 0.50)
+};
+var smallestSubset = trainRows
+    .Take((int)(trainRows.Count * 0.25))
+    .ToList();
 
-ml.Model.Save(model, data.Schema, "BookRecommender.zip");
+var knownUsers = smallestSubset
+    .Select(x => x.UserId).ToHashSet();
+
+var knownBooks = smallestSubset
+    .Select(x => x.BookId).ToHashSet();
+
+var commonTestRows = ml.Data
+    .CreateEnumerable<BookRating>(
+        split.TestSet, reuseRowObject: false)
+    .Where(x => knownUsers.Contains(x.UserId)
+             && knownBooks.Contains(x.BookId))
+    .ToList();
+
+var commonTestData = ml.Data
+    .LoadFromEnumerable(commonTestRows);
+foreach (var config in configurations)
+{
+    int count = (int)(trainRows.Count * config.Fraction);
+
+    var subset = trainRows.Take(count).ToList();
+
+    IDataView trainData = ml.Data.LoadFromEnumerable(subset);
+
+    ITransformer model = pipeline.Fit(trainData);
+
+    var predictions = model.Transform(commonTestData);
+
+    var scores = ml.Data
+        .CreateEnumerable<BookRatingPrediction>(
+            predictions, reuseRowObject: false)
+        .ToList();
+
+    Console.WriteLine($"Evaluari test = {scores.Count}");
+    Console.WriteLine($"Predictii valide = {scores.Count(s => float.IsFinite(s.Score))}");
+
+    var m = ml.Regression.Evaluate(predictions);
+
+    Console.WriteLine(
+        $"{config.Name}: Evaluari = {count}, RMSE = {m.RootMeanSquaredError:0.0000}");
+}
 
 public class BookRating
 {

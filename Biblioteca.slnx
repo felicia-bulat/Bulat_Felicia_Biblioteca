@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/Solution Items/">
+    <File Path="RAPORT.md" />
     <File Path="README.md" />
   </Folder>
   <Project Path="Biblioteca.Agent/Biblioteca.Agent.csproj" Id="9c326443-7796-4940-bc57-8dc4d57a5158" />

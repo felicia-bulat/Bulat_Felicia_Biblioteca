@@ -45,6 +45,10 @@ public class RecommenderTrainer(
                 .MatrixFactorization(options));
 
         var model = pipeline.Fit(split.TrainSet);
+        var trainingCount = ml.Data
+    .CreateEnumerable<BookRating>(
+        split.TrainSet, reuseRowObject: false)
+    .Count();
 
         var metrics = ml.Regression.Evaluate(
             model.Transform(split.TestSet));
@@ -59,6 +63,6 @@ public class RecommenderTrainer(
 
         ml.Model.Save(model, data.Schema, path);
 
-        return (metrics.RootMeanSquaredError, ratings.Count);
+        return (metrics.RootMeanSquaredError, trainingCount);
     }
 }
